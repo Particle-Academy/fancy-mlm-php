@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use FancyMlm\Member;
 use FancyMlm\Plan\CompensationPlan;
+use FancyMlm\Referral\RewardComputation;
 use FancyMlm\Referral\ReferralEngine;
 use FancyMlm\Tests\Support\ArrayMemberRepository;
 use FancyMlm\Tests\Support\RecordingRewardSink;
@@ -49,6 +50,25 @@ it('distributes a tier-scaled, level-decayed reward up the sponsor tree', functi
     expect($l3->amount)->toBe(25.0);   // 100 * 0.25 * 1.0
     expect($l1->amountAsInt())->toBe(150);
 });
+
+function rewardOf(float $amount): RewardComputation
+{
+    return new RewardComputation('o', 'r', 1, 'points', $amount, 'default', 1.0, 1.0, $amount);
+}
+
+it('refuses an amount that does not fit an integer', function (float $amount) {
+    rewardOf($amount)->amountAsInt();
+})->with([
+    'INF' => [INF], '-INF' => [-INF], 'NAN' => [NAN],
+    'exactly 2^63' => [9223372036854775808.0], '1e19' => [1e19], '-1e19' => [-1e19], '1e300' => [1e300],
+])->throws(RangeException::class, 'does not fit an integer');
+
+it('still converts every amount that fits', function (float $amount, int $expected) {
+    expect(rewardOf($amount)->amountAsInt())->toBe($expected);
+})->with([
+    [2.5, 3], [-2.5, -3], [0.4, 0], [-0.4, 0], [150.0, 150],
+    [9223372036854774784.0, 9223372036854774784], [-9223372036854775808.0, PHP_INT_MIN],
+]);
 
 it('compresses past inactive uplines so the next active member earns the level', function () {
     // s2 is inactive -> skipped; s1=level1, s3=level2, s4=level3

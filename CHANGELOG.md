@@ -15,6 +15,18 @@ upgrading.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-21
+
+### Fixed
+
+- **`RewardComputation::amountAsInt()` throws a `RangeException` for an amount that
+  does not fit an integer** (NAN, infinite, or past 64 bits). Before, a huge reward
+  could come out as an unrelated or negative number, and an infinite one as 0.
+  Every amount that fits gives the same result as before.
+  **What to do:** nothing, unless a plan of yours can produce such an amount. Then
+  catch the exception in your `RewardSink`. The bundled fun-lab sink lets it
+  through, and rewards already paid in the same `distribute()` call stay paid.
+
 ## [0.6.0] - 2026-11-20
 
 ### Changed

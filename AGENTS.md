@@ -64,6 +64,9 @@ server-side package it is found with `search-backend-packages` (stack `php`);
   `GateCorrectionAuthorizer::ABILITY` Gate (`fancy-mlm.correct-sponsor`) or every
   `correctSponsor` throws `CorrectionUnauthorized`, even with a `Gate::before()`
   that allows everything else. A reason and an actor id are required.
+- **`RewardComputation::amountAsInt()` throws a `RangeException`** for an amount
+  that is NAN, infinite or past 64 bits. The bundled fun-lab sink calls it, so the
+  exception reaches the code that called `distribute()`.
 - **On PostgreSQL a refused statement aborts the surrounding transaction.** In
   `RefreshDatabase` tests, run a statement you expect to be refused inside its
   own `DB::transaction(...)`.

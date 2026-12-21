@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace FancyMlm\Referral;
 
+use RangeException;
+
 /**
  * One reward the engine computed for one upline member, fully traced back to the
  * referral action that triggered it (the origin), the level reached, and the
@@ -27,10 +29,22 @@ final class RewardComputation
         public readonly array $context = [],
     ) {}
 
-    /** Round the (float) reward to an integer — convenient for XP / points / cents. */
+    /**
+     * Round the (float) reward to an integer — convenient for XP / points / cents.
+     *
+     * @throws RangeException when the amount is NAN, infinite, or too big for an int
+     */
     public function amountAsInt(): int
     {
-        return (int) round($this->amount);
+        $rounded = round($this->amount);
+
+        // PHP's cast would wrap a big amount around and turn INF into 0. The upper
+        // bound is PHP_INT_MAX + 1, because PHP_INT_MAX itself is not a float.
+        if (! ($rounded >= (float) PHP_INT_MIN && $rounded < -(float) PHP_INT_MIN)) {
+            throw new RangeException("fancy-mlm: a reward of {$this->amount} does not fit an integer.");
+        }
+
+        return (int) $rounded;
     }
 
     /** @return array<string,mixed> */
