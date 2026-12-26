@@ -17,6 +17,7 @@ use Illuminate\Session\ArraySessionHandler;
 use Illuminate\Session\Store;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use ParticleAcademy\Conformance\Conformance;
 
 function requestWithSession(?Store $session = null): Request
 {
@@ -233,7 +234,7 @@ describe('stats', function () {
         expect($rows)->toEqual($case['expected']);
     })->with(function (): array {
         $rows = [];
-        foreach (ReferralFixture::load()['cases'] as $case) {
+        foreach (Conformance::cases('mlm/referral-attribution') as $case) {
             if ($case['fn'] === 'stats') {
                 $rows[$case['id']] = [$case];
             }

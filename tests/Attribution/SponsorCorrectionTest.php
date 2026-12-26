@@ -14,7 +14,6 @@ use FancyMlm\Attribution\SponsorCorrection;
 use FancyMlm\Attribution\SponsorCorrectionRequest;
 use FancyMlm\Attribution\SponsorRules;
 use FancyMlm\Contracts\AttributionStore;
-use FancyMlm\Tests\Support\CorrectionFixture;
 
 /*
  * The audited admin override: the ONE way to change a sponsor that is already
@@ -37,23 +36,6 @@ function sponsoredStore(): ArrayAttributionStore
 {
     return (new ArrayAttributionStore())->addMember('a')->addMember('b')->addMember('m', 'a');
 }
-
-describe('shared fixture: mlm/sponsor-correction', function () {
-    it('carries the fixture byte-identical to the JS twin', function () {
-        expect(CorrectionFixture::digest())->toBe(CorrectionFixture::SHA256);
-    });
-
-    it('passes row', function (array $case) {
-        expect(CorrectionFixture::run($case))->toBe(CorrectionFixture::expected($case));
-    })->with(function (): array {
-        $rows = [];
-        foreach (CorrectionFixture::load()['cases'] as $case) {
-            $rows[$case['id']] = [$case];
-        }
-
-        return $rows;
-    });
-});
 
 describe('correctSponsor', function () {
     it('returns the audit row it wrote, stamped by the clock', function () {

@@ -18,37 +18,12 @@ use FancyMlm\Contracts\AttributionStore;
 use FancyMlm\Contracts\SponsorCorrectionStore;
 
 /**
- * Runner for the shared `mlm/sponsor-correction` table. The JS twin carries the
- * same file byte-for-byte and runs the same rows.
+ * Runner for the shared `mlm/sponsor-correction` table in fancy-conformance. The
+ * JS twin runs the same rows.
  */
 final class CorrectionFixture
 {
-    /** SHA-256 of the fixture with CRLF folded to LF. Must match the JS twin's constant. */
-    public const SHA256 = '570358bbf1f390f247cde2bcc8366be46fe03c803e5bd4959f00ee2eb7ab8301';
-
     public const AT = '2026-11-04T12:00:00Z';
-
-    public static function path(): string
-    {
-        return __DIR__.'/../fixtures/sponsor-correction.json';
-    }
-
-    /** @return array<string,mixed> */
-    public static function load(): array
-    {
-        return json_decode((string) file_get_contents(self::path()), true, 512, JSON_THROW_ON_ERROR);
-    }
-
-    public static function digest(): string
-    {
-        return hash('sha256', str_replace("\r\n", "\n", (string) file_get_contents(self::path())));
-    }
-
-    /** A literal string, or {repeat, times, then}. */
-    public static function str(mixed $value): string
-    {
-        return is_array($value) ? str_repeat($value['repeat'], $value['times']).$value['then'] : (string) $value;
-    }
 
     public static function authorizer(string $mode): ?Closure
     {
@@ -58,18 +33,6 @@ final class CorrectionFixture
             'deny' => static fn (): bool => false,
             'truthy' => static fn (): int => 1,
         };
-    }
-
-    /** The expected block with every {repeat} expanded. @return array<string,mixed> */
-    public static function expected(array $case): array
-    {
-        $expected = $case['expected'];
-        foreach ($expected['audit'] as $i => $row) {
-            $expected['audit'][$i]['reason'] = self::str($row['reason']);
-            $expected['audit'][$i]['actorId'] = self::str($row['actorId']);
-        }
-
-        return $expected;
     }
 
     /**
@@ -115,8 +78,8 @@ final class CorrectionFixture
                 $program->correctSponsor(
                     $toStore((string) $step['memberId']),
                     $toStore((string) $step['toSponsorId']),
-                    self::str($step['reason']),
-                    self::str($step['actorId']),
+                    $step['reason'],
+                    $step['actorId'],
                 );
                 $outcomes[] = 'corrected';
             } catch (InvalidInput $e) {

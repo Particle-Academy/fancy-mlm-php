@@ -22,30 +22,11 @@ use FancyMlm\Contracts\AttributionStore;
 use InvalidArgumentException;
 
 /**
- * Runner for the shared `mlm/referral-attribution` table. The JS twin carries
- * the same file byte-for-byte and runs the same rows.
+ * Runner for the shared `mlm/referral-attribution` table in fancy-conformance.
+ * The JS twin runs the same rows.
  */
 final class ReferralFixture
 {
-    /** SHA-256 of the fixture with CRLF folded to LF. Must match the JS twin's constant. */
-    public const SHA256 = '4a79b16adf4307a97628d0193c83535097778a1996ea9e4e1983d60664fb7750';
-
-    public static function path(): string
-    {
-        return __DIR__.'/../fixtures/referral-attribution.json';
-    }
-
-    /** @return array<string,mixed> */
-    public static function load(): array
-    {
-        return json_decode((string) file_get_contents(self::path()), true, 512, JSON_THROW_ON_ERROR);
-    }
-
-    public static function digest(): string
-    {
-        return hash('sha256', str_replace("\r\n", "\n", (string) file_get_contents(self::path())));
-    }
-
     public static function at(?string $iso): ?DateTimeImmutable
     {
         return $iso === null ? null : new DateTimeImmutable($iso, new DateTimeZone('UTC'));
@@ -132,15 +113,16 @@ final class ReferralFixture
     }
 
     /**
-     * Seed a store with the fixture's shared stats data.
+     * Seed a store with a stats row's scans and attributions.
+     *
+     * @param array<string,mixed> $in
      */
-    public static function seedStats(AttributionStore $store): void
+    private static function seedStats(AttributionStore $store, array $in): void
     {
-        $data = self::load()['statsData'];
-        foreach ($data['scans'] as $s) {
+        foreach ($in['scans'] as $s) {
             $store->saveScan(new Scan(null, $s['code'], $s['memberId'], $s['scope'], $s['sessionHash'], self::at($s['scannedAt'])));
         }
-        foreach ($data['attributions'] as $a) {
+        foreach ($in['attributions'] as $a) {
             $store->saveAttributionRecord(new Attribution(
                 $a['memberId'], $a['sponsorMemberId'], $a['code'], $a['scope'], $a['scanId'], $a['model'], self::at($a['attributedAt']),
             ));
@@ -151,7 +133,7 @@ final class ReferralFixture
     private static function stats(array $in, ?callable $storeFactory): array
     {
         $store = $storeFactory ? $storeFactory() : new ArrayAttributionStore();
-        self::seedStats($store);
+        self::seedStats($store, $in);
         $rows = $store->stats($in['groupBy'], self::at($in['from']), self::at($in['to']), $in['filter']);
 
         return ['rows' => array_map(static fn (StatRow $r): array => $r->toArray(), $rows)];

@@ -17,6 +17,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use ParticleAcademy\Conformance\Conformance;
 
 /** Three members: m sponsored by a, and b free to move m under. */
 function correctionTrio(): array
@@ -163,10 +164,10 @@ describe('Mlm::correctSponsor', function () {
             fn (?string $id): ?string => $id === null ? null : $back[$id],
         );
 
-        expect($actual)->toBe(CorrectionFixture::expected($case));
+        expect($actual)->toBe($case['expected']);
     })->with(function (): array {
         $rows = [];
-        foreach (CorrectionFixture::load()['cases'] as $case) {
+        foreach (Conformance::cases('mlm/sponsor-correction') as $case) {
             $rows[$case['id']] = [$case];
         }
 
