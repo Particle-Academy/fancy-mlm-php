@@ -20,7 +20,7 @@ use ParticleAcademy\Conformance\Conformance;
  */
 
 /** Moved deliberately, with the range in composer.json. A pin that follows disk asserts nothing. */
-const PINNED_SUITE_VERSION = '0.69.0';
+const PINNED_SUITE_VERSION = '0.70.0';
 
 const MLM_SUITES = [
     'mlm/compensation' => 50,

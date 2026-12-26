@@ -28,7 +28,7 @@
     },
     "require-dev": {
         "laravel/framework": "^13.0",
-        "particle-academy/fancy-conformance": "^0.69.0",
+        "particle-academy/fancy-conformance": "^0.70.0",
         "pestphp/pest": "^5.0"
     },
     "suggest": {
